@@ -8,37 +8,93 @@
 import SwiftUI
 import CoreData
 
+
 struct ContentView: View {
     @Environment(\.managedObjectContext) private var viewContext
-
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Item.timestamp, ascending: true)],
-        animation: .default)
-    private var items: FetchedResults<Item>
-
+    @FetchRequest(sortDescriptors: [], animation: .default)
+    private var trips: FetchedResults<Trip>
+    
+    @State var expanded = false
+    @State var searchText = ""
+    @State var showAddTrip = false
+    
     var body: some View {
-        List {
-            ForEach(items) { item in
-                Text("Item at \(item.timestamp!, formatter: itemFormatter)")
+        NavigationView {
+            List {
+                Section(header:Text("In Progress")) {
+                    ForEach(trips.filter( {
+                        $0.ongoing
+                    }), id: \.id) { trip in
+                        NavigationLink(destination:
+                                        TripDetailView(selectedTrip: trip)                .environment(\.managedObjectContext, viewContext)
+) {
+                            HStack {
+                                RoundedRectImageView(imageName: trip.image!, color: convertCoreDataToColor(color: trip.color!), size: 36)
+                                
+                                VStack(alignment: .leading) {
+                                    Text(trip.found!.count == 1 ? "\(trip.title!) – \(trip.found!.count) Plate Found" : "\(trip.title!) – \(trip.found!.count) Plates Found")
+                                    
+                                    Text(dateFormatter.string(from: trip.beginDate!))
+                                        .font(.footnote)
+                                        .opacity(0.8)
+                                        .onTapGesture {
+                                            print(trip.title!)
+                                        }
+                                }
+                            }
+                            
+                        }
+                        
+                    }
+                    .onDelete(perform: deleteItems)
+                }
+                Section(header:Text("Finished")) {
+                    ForEach(trips.filter( {
+                        !$0.ongoing
+                    }), id: \.id) { trip in
+                        NavigationLink(destination: TripDetailView(selectedTrip: trip).environment(\.managedObjectContext, viewContext)) {
+                            HStack {
+                                RoundedRectImageView(imageName: trip.image!, color: convertCoreDataToColor(color: trip.color!), size: 36)
+                                
+                                VStack(alignment: .leading) {
+                                    Text(trip.found!.count == 1 ? "\(trip.title!) – \(trip.found!.count) Plate Found" : "\(trip.title!) – \(trip.found!.count) Plates Found")
+                                    
+                                    Text(dateFormatter.string(from: trip.beginDate!))
+                                        .font(.footnote)
+                                        .opacity(0.8)
+                                        .onTapGesture {
+                                            print(trip.title!)
+                                        }
+                                }
+                            }
+                        }
+                    }
+                    .onDelete(perform: deleteItems)
+                }
             }
-            .onDelete(perform: deleteItems)
-        }
-        .toolbar {
-            #if os(iOS)
-            EditButton()
-            #endif
-
-            Button(action: addItem) {
-                Label("Add Item", systemImage: "plus")
+            .listStyle(.insetGrouped)
+            .navigationTitle("Plates")
+            .navigationBarItems(
+                trailing:
+                    Button(action: {
+                showAddTrip.toggle()
+            }) {
+                Image(systemName: "plus")
             }
+            )
         }
+        //            .searchable(text: $searchText)
+        .sheet(isPresented: $showAddTrip) {
+            AddTripView()
+        }
+        
     }
-
+    
     private func addItem() {
         withAnimation {
-            let newItem = Item(context: viewContext)
-            newItem.timestamp = Date()
-
+            let newTrip = Trip(context: viewContext)
+            newTrip.title = "Testing"
+            
             do {
                 try viewContext.save()
             } catch {
@@ -49,11 +105,11 @@ struct ContentView: View {
             }
         }
     }
-
+    
     private func deleteItems(offsets: IndexSet) {
         withAnimation {
-            offsets.map { items[$0] }.forEach(viewContext.delete)
-
+            offsets.map { trips[$0] }.forEach(viewContext.delete)
+            
             do {
                 try viewContext.save()
             } catch {
@@ -63,6 +119,15 @@ struct ContentView: View {
                 fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
             }
         }
+    }
+}
+
+
+
+struct ContentView_Previews: PreviewProvider {
+    static var previews: some View {
+        ContentView()
+            .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
     }
 }
 
@@ -73,8 +138,3 @@ private let itemFormatter: DateFormatter = {
     return formatter
 }()
 
-struct ContentView_Previews: PreviewProvider {
-    static var previews: some View {
-        ContentView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
-    }
-}

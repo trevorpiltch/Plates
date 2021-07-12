@@ -13,6 +13,12 @@
 		08177BC92677D1FC0080A93B /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 08177BC82677D1FC0080A93B /* Preview Assets.xcassets */; };
 		08177BCB2677D1FC0080A93B /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08177BCA2677D1FC0080A93B /* Persistence.swift */; };
 		08177BCE2677D1FC0080A93B /* Plates.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 08177BCC2677D1FC0080A93B /* Plates.xcdatamodeld */; };
+		0818E1E0268A24D900607E46 /* TripDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0818E1DF268A24D900607E46 /* TripDetailView.swift */; };
+		0821D473267D283C00A6D79E /* RoundedRectImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0821D472267D283C00A6D79E /* RoundedRectImageView.swift */; };
+		082DE9AB267BD59F00173642 /* AddTripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 082DE9AA267BD59F00173642 /* AddTripView.swift */; };
+		0899279E268A197200BE683A /* Trip+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0899279C268A197200BE683A /* Trip+CoreDataClass.swift */; };
+		0899279F268A197200BE683A /* Trip+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0899279D268A197200BE683A /* Trip+CoreDataProperties.swift */; };
+		08B19D1B2685773500717822 /* SelectFoundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B19D1A2685773500717822 /* SelectFoundView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -23,6 +29,13 @@
 		08177BC82677D1FC0080A93B /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		08177BCA2677D1FC0080A93B /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
 		08177BCD2677D1FC0080A93B /* Plates.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = Plates.xcdatamodel; sourceTree = "<group>"; };
+		0818E1DF268A24D900607E46 /* TripDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripDetailView.swift; sourceTree = "<group>"; };
+		0821D472267D283C00A6D79E /* RoundedRectImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundedRectImageView.swift; sourceTree = "<group>"; };
+		082DE9A9267BD2AC00173642 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		082DE9AA267BD59F00173642 /* AddTripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTripView.swift; sourceTree = "<group>"; };
+		0899279C268A197200BE683A /* Trip+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trip+CoreDataClass.swift"; sourceTree = "<group>"; };
+		0899279D268A197200BE683A /* Trip+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Trip+CoreDataProperties.swift"; sourceTree = "<group>"; };
+		08B19D1A2685773500717822 /* SelectFoundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectFoundView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -55,8 +68,15 @@
 		08177BC02677D1FB0080A93B /* Plates */ = {
 			isa = PBXGroup;
 			children = (
+				0899279C268A197200BE683A /* Trip+CoreDataClass.swift */,
+				0899279D268A197200BE683A /* Trip+CoreDataProperties.swift */,
+				082DE9A9267BD2AC00173642 /* Info.plist */,
 				08177BC12677D1FB0080A93B /* PlatesApp.swift */,
 				08177BC32677D1FB0080A93B /* ContentView.swift */,
+				0818E1DF268A24D900607E46 /* TripDetailView.swift */,
+				082DE9AA267BD59F00173642 /* AddTripView.swift */,
+				08B19D1A2685773500717822 /* SelectFoundView.swift */,
+				0821D472267D283C00A6D79E /* RoundedRectImageView.swift */,
 				08177BC52677D1FC0080A93B /* Assets.xcassets */,
 				08177BCA2677D1FC0080A93B /* Persistence.swift */,
 				08177BCC2677D1FC0080A93B /* Plates.xcdatamodeld */,
@@ -143,9 +163,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0818E1E0268A24D900607E46 /* TripDetailView.swift in Sources */,
+				0899279F268A197200BE683A /* Trip+CoreDataProperties.swift in Sources */,
 				08177BCE2677D1FC0080A93B /* Plates.xcdatamodeld in Sources */,
+				082DE9AB267BD59F00173642 /* AddTripView.swift in Sources */,
 				08177BCB2677D1FC0080A93B /* Persistence.swift in Sources */,
+				08B19D1B2685773500717822 /* SelectFoundView.swift in Sources */,
 				08177BC42677D1FB0080A93B /* ContentView.swift in Sources */,
+				0821D473267D283C00A6D79E /* RoundedRectImageView.swift in Sources */,
+				0899279E268A197200BE683A /* Trip+CoreDataClass.swift in Sources */,
 				08177BC22677D1FB0080A93B /* PlatesApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -280,9 +306,14 @@
 				DEVELOPMENT_TEAM = L8T2DBPJ39;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Plates/Info.plist;
+				INFOPLIST_KEY_CFBundleExecutable = Plates;
+				INFOPLIST_KEY_CFBundleName = Plates;
+				INFOPLIST_KEY_CFBundleVersion = 1;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
@@ -295,7 +326,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -310,9 +341,14 @@
 				DEVELOPMENT_TEAM = L8T2DBPJ39;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Plates/Info.plist;
+				INFOPLIST_KEY_CFBundleExecutable = Plates;
+				INFOPLIST_KEY_CFBundleName = Plates;
+				INFOPLIST_KEY_CFBundleVersion = 1;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
@@ -325,7 +361,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
