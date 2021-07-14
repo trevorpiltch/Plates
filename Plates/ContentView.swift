@@ -18,6 +18,8 @@ struct ContentView: View {
     @State var searchText = ""
     @State var showAddTrip = false
     
+    @StateObject var trip = TripModel()
+    
     var body: some View {
         NavigationView {
             List {
@@ -37,17 +39,14 @@ struct ContentView: View {
                                     Text(dateFormatter.string(from: trip.beginDate!))
                                         .font(.footnote)
                                         .opacity(0.8)
-                                        .onTapGesture {
-                                            print(trip.title!)
-                                        }
                                 }
                             }
                             
                         }
                         
                     }
-                    .onDelete(perform: deleteItems)
                 }
+                
                 Section(header:Text("Finished")) {
                     ForEach(trips.filter( {
                         !$0.ongoing
@@ -85,7 +84,7 @@ struct ContentView: View {
         }
         //            .searchable(text: $searchText)
         .sheet(isPresented: $showAddTrip) {
-            AddTripView()
+            AddTripView(trip: trip)
         }
         
     }

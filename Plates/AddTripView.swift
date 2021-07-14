@@ -8,16 +8,9 @@
 import SwiftUI
 
 struct AddTripView: View {
-    @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.presentationMode) var presentationMode
     
-    @State var title = ""
-    @State var startDate = Date()
-    @State var endDate = Date()
-    @State var isOngoing = true
-    @State var found: [String] = []
-    @State var tripIcon = allSymbols[0]
-    @State var tripColor = Color.red
+    @ObservedObject var trip: TripModel
     
     var gridItemLayout = [GridItem(), GridItem(), GridItem()]
     
@@ -27,7 +20,7 @@ struct AddTripView: View {
                 HStack {
                     RoundedRectImageView(imageName: "calendar.circle.fill", color: .green, size: 36)
                     
-                    Toggle(isOn: $isOngoing) {
+                    Toggle(isOn: $trip.ongoing) {
                         Text("Currently Ongoing")
                     }
                 }
@@ -35,46 +28,46 @@ struct AddTripView: View {
                 HStack {
                     RoundedRectImageView(imageName: "calendar.circle.fill", color: .purple, size: 36)
                     
-                    DatePicker("Trip Start Date", selection: $startDate, displayedComponents: .date)
+                    DatePicker("Trip Start Date", selection: $trip.beginDate, displayedComponents: .date)
                 }
                 
-                if !isOngoing {
+                if !trip.ongoing {
                     HStack {
                         RoundedRectImageView(imageName: "calendar.circle.fill", color: .red, size: 36)
                         
-                        DatePicker("Trip End Date", selection: $endDate, displayedComponents: .date)
+                        DatePicker("Trip End Date", selection: $trip.finishDate, displayedComponents: .date)
                     }
                 }
                 
                 if #available(iOS 15.0, *) {
                     NavigationLink(destination: {
-                        if !found.isEmpty {
-                            let urlSet = found.reduce(into: Set<String>(), { (urls, object) in
+                        if !trip.found.isEmpty {
+                            let urlSet = trip.found.reduce(into: Set<String>(), { (urls, object) in
                                 urls.insert(object)
                             })
                             
-                            SelectFoundView(passedAll: allStates, passedFound: urlSet, found: $found)
+                            SelectFoundView(passedAll: allStates, passedFound: urlSet, found: $trip.found)
                         }
                         else {
-                            SelectFoundView(passedAll: allStates, found: $found)
+                            SelectFoundView(passedAll: allStates, found: $trip.found)
                         }
                     }) {
                         foundItems
                     }
                 } else {
-                    if !found.isEmpty {
-                        let urlSet = found.reduce(into: Set<String>(), { (urls, object) in
+                    if !trip.found.isEmpty {
+                        let urlSet = trip.found.reduce(into: Set<String>(), { (urls, object) in
                             urls.insert(object)
                         })
                         
                         NavigationLink(destination:
-                                        SelectFoundView(passedAll: allStates, passedFound: urlSet, found: $found)) {
+                                        SelectFoundView(passedAll: allStates, passedFound: urlSet, found: $trip.found)) {
                             foundItems
                         }
                     }
                     else {
                         NavigationLink(destination:
-                                        SelectFoundView(passedAll: allStates, found: $found)) {
+                                        SelectFoundView(passedAll: allStates, found: $trip.found)) {
                             foundItems
                         }
                     }
@@ -83,7 +76,7 @@ struct AddTripView: View {
                 HStack {
                     RoundedRectImageView(imageName: "wake.circle.fill", color: .blue, size: 36)
                     
-                    TextField("Trip Title", text: $title)
+                    TextField("Trip Title", text: $trip.title)
                 }
                 
                 VStack(alignment: .leading) {
@@ -97,7 +90,7 @@ struct AddTripView: View {
                         HStack {
                             ForEach(colors, id: \.self) { color in
                                 ZStack {
-                                    if tripColor == color {
+                                    if trip.color == "\(color)" {
                                         RoundedRectangle(cornerRadius: 17)
                                             .frame(width: 50, height: 50)
                                             .foregroundColor(.black)
@@ -106,9 +99,9 @@ struct AddTripView: View {
                                     RoundedRectangle(cornerRadius: 15)
                                         .frame(width: 44, height: 44)
                                         .foregroundColor(color)
-                                        .opacity(tripColor == color ? 1 : 0.7)
+                                        .opacity(trip.color == "\(color)" ? 1 : 0.7)
                                         .onTapGesture {
-                                            tripColor = color
+                                            trip.color = "\(color)"
                                         }
                                 }
                             }
@@ -127,16 +120,16 @@ struct AddTripView: View {
                         HStack {
                             ForEach(allSymbols, id: \.self) { symbol in
                                 ZStack {
-                                    if tripIcon == symbol {
+                                    if trip.image == symbol {
                                         RoundedRectangle(cornerRadius: 13)
                                             .frame(width: 50, height: 50)
                                             .foregroundColor(.black)
                                     }
                                     
-                                    RoundedRectImageView(imageName: symbol, color: tripColor, size: 44)
-                                        .opacity(tripIcon == symbol ? 1 : 0.7)
+                                    RoundedRectImageView(imageName: symbol, color: convertCoreDataToColor(color: trip.color), size: 44)
+                                        .opacity(trip.image == symbol ? 1 : 0.7)
                                         .onTapGesture {
-                                            tripIcon = symbol
+                                            trip.image = symbol
                                         }
                                 }
                             }
@@ -149,43 +142,13 @@ struct AddTripView: View {
             .navigationTitle("Add Trip")
             .navigationBarItems(leading: Button(action: {
                 presentationMode.wrappedValue.dismiss()
-                resetData()
             }) {
                 Text("Cancel")
                     .foregroundColor(.red)
             }, trailing: Button(action: {
-                let NSFound = found as [NSString]
+                trip.write()
                 
-                let newTrip = Trip(context: viewContext)
-                newTrip.beginDate = startDate
-                newTrip.ongoing = isOngoing
-                newTrip.title = title
-                newTrip.image = tripIcon
-                newTrip.color = "\(tripColor)"
-                newTrip.found = NSFound
-                newTrip.id = UUID()
-
-                if isOngoing {
-                    newTrip.finishDate = nil
-                }
-                else {
-                    newTrip.finishDate = endDate
-                }
-
-                print("Attempting to save")
-
-                do {
-                    try viewContext.save()
-                    print("Save complete")
-                    presentationMode.wrappedValue.dismiss()
-                    resetData()
-                }
-                catch {
-                    print(error.localizedDescription)
-                    print("Save Failed")
-                }
-                
-
+                presentationMode.wrappedValue.dismiss()
             }) {
                 Text("Add")
             }
@@ -201,12 +164,12 @@ struct AddTripView: View {
                 Text("Found Plates")
             }
             
-            if !found.isEmpty {
+            if !trip.found.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
-                        ForEach(found.indices, id: \.self) { i in
-                            Text(found[i])
-                                .frame(width: CGFloat(found[i].count * 13), height: 32)
+                        ForEach(trip.found.indices, id: \.self) { i in
+                            Text(trip.found[i])
+                                .frame(width: CGFloat(trip.found[i].count * 13), height: 32)
                                 .foregroundColor(.white)
                                 .background(Color.accentColor)
                                 .cornerRadius(10)
@@ -217,21 +180,10 @@ struct AddTripView: View {
             
         }
     }
-    
-    func resetData() {
-        title = ""
-        startDate = Date()
-        endDate = Date()
-        isOngoing = true
-        found.removeAll()
-        tripIcon = allSymbols[0]
-        tripColor = Color.red
-    }
 }
-
 
 struct AddTripView_Previews: PreviewProvider {
     static var previews: some View {
-        AddTripView(found: [])
+        AddTripView(trip: TripModel())
     }
 }
