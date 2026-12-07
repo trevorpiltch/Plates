@@ -71,11 +71,14 @@ struct TripCover: View {
 	let trip: Trip
 	var height: CGFloat = 170
 
+	private var color: Color { trip.tint }
+	private var icon: String { trip.icon }
+
 	var body: some View {
 		ZStack(alignment: .bottomLeading) {
-			trip.gradient
+			LinearGradient(colors: [color.opacity(0.6), color], startPoint: .leading, endPoint: .trailing)
 
-			Image(systemName: "car.side.fill")
+			Image(systemName: icon)
 				.font(.system(size: 110))
 				.foregroundStyle(.white.opacity(0.18))
 				.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -84,7 +87,8 @@ struct TripCover: View {
 
 			VStack(alignment: .leading, spacing: 6) {
 				HStack(spacing: 6) {
-					Tag(text: trip.difficulty.title, systemImage: "speedometer")
+					Tag(text: trip.difficulty.title, systemImage: trip.difficulty.icon)
+					
 					if trip.isRealistic {
 						Tag(text: "Realistic", systemImage: "location.fill")
 					}
@@ -92,7 +96,8 @@ struct TripCover: View {
 				Text(trip.name)
 					.font(.title.bold())
 					.lineLimit(1)
-				Text("\(trip.createdAt.formatted(date: .abbreviated, time: .omitted)) · \(trip.spottedCount) of \(trip.totalPlates) spotted")
+				
+				Text("\(trip.createdAt.formatted(date: .abbreviated, time: .omitted))")
 					.font(.subheadline)
 					.foregroundStyle(.white.opacity(0.85))
 			}

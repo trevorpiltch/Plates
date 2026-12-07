@@ -17,11 +17,11 @@ struct TripDetailView: View {
 	var body: some View {
 		if let trip = store.trip(id: tripID) {
 			List {
-				Section {
-					TripCover(trip: trip)
-						.listRowInsets(EdgeInsets())
-						.listRowBackground(Color.clear)
-				}
+//				Section {
+//					TripCover(trip: trip)
+//						.listRowInsets(EdgeInsets())
+//						.listRowBackground(Color.clear)
+//				}
 
 				Section {
 					BingoGrid(trip: trip) { index in
@@ -62,9 +62,6 @@ struct TripDetailView: View {
 					dismiss()
 					store.delete(tripID: tripID)
 				}
-			}
-			.sheet(isPresented: $showHelp) {
-				WelcomeView { showHelp = false }
 			}
 			.sheet(item: $store.celebration) { celebration in
 				CelebrationView(celebration: celebration)

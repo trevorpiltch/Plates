@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 struct BingoCell: Codable, Hashable, Identifiable {
 	let code: String
@@ -28,6 +29,28 @@ enum Difficulty: String, Codable, CaseIterable, Identifiable {
 		case .easy: "Mostly nearby states you're likely to see."
 		case .medium: "A mix of neighbors and states from farther away."
 		case .hard: "Skips the closest neighbors and reaches across the country."
+		}
+	}
+	
+	var icon: String {
+		switch self {
+		case .easy:
+			"01.circle"
+		case .medium:
+			"02.circle"
+		case .hard:
+			"03.circle"
+		}
+	}
+	
+	var color: Color {
+		switch self {
+		case .easy:
+			return .green
+		case .medium:
+			return .orange
+		case .hard:
+			return .red
 		}
 	}
 }
@@ -63,22 +86,40 @@ struct Trip: Codable, Identifiable, Hashable {
 	var isRealistic: Bool
 	var centerCode: String
 	var colorIndex: Int
+	/// SF Symbol shown on the trip's cover.
+	var icon: String
+	/// Cover color, stored as resolved RGBA so it can be saved.
+	var color: Color.Resolved
 	var createdAt: Date
 	var cells: [BingoCell]
 	var celebratedLines = 0
 
-	init(name: String, difficulty: Difficulty, isRealistic: Bool, center: USState, colorIndex: Int) {
+	static let defaultIcon = "car.fill"
+	static let defaultColor = Color.Resolved(red: 0, green: 0.48, blue: 1)
+
+	init(
+		name: String,
+		difficulty: Difficulty,
+		isRealistic: Bool,
+		center: USState,
+		colorIndex: Int,
+		icon: String = Trip.defaultIcon,
+		color: Color.Resolved = Trip.defaultColor
+	) {
 		self.id = UUID()
 		self.name = name
 		self.difficulty = difficulty
 		self.isRealistic = isRealistic
 		self.centerCode = center.code
 		self.colorIndex = colorIndex
+		self.icon = icon
+		self.color = color
 		self.createdAt = .now
 		self.cells = Self.deal(center: center, difficulty: difficulty, realistic: isRealistic)
 	}
 
 	var center: USState? { USState.byCode[centerCode] }
+	var tint: Color { Color(color) }
 
 	// MARK: Derived state
 
@@ -148,5 +189,29 @@ struct Trip: Codable, Identifiable, Hashable {
 			grid[position] = BingoCell(code: state.code)
 		}
 		return grid.compactMap { $0 }
+	}
+}
+
+// MARK: Codable
+
+extension Trip {
+	private enum CodingKeys: String, CodingKey {
+		case id, name, difficulty, isRealistic, centerCode, colorIndex, icon, color, createdAt, cells, celebratedLines
+	}
+
+	/// Trips saved before icon and color existed fall back to the defaults.
+	init(from decoder: Decoder) throws {
+		let c = try decoder.container(keyedBy: CodingKeys.self)
+		id = try c.decode(UUID.self, forKey: .id)
+		name = try c.decode(String.self, forKey: .name)
+		difficulty = try c.decode(Difficulty.self, forKey: .difficulty)
+		isRealistic = try c.decode(Bool.self, forKey: .isRealistic)
+		centerCode = try c.decode(String.self, forKey: .centerCode)
+		colorIndex = try c.decode(Int.self, forKey: .colorIndex)
+		icon = try c.decodeIfPresent(String.self, forKey: .icon) ?? Trip.defaultIcon
+		color = try c.decodeIfPresent(Color.Resolved.self, forKey: .color) ?? Trip.defaultColor
+		createdAt = try c.decode(Date.self, forKey: .createdAt)
+		cells = try c.decode([BingoCell].self, forKey: .cells)
+		celebratedLines = try c.decodeIfPresent(Int.self, forKey: .celebratedLines) ?? 0
 	}
 }

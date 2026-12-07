@@ -6,11 +6,9 @@
 import SwiftUI
 import CoreLocation
 
-/// A state (or DC) whose license plate can appear on a bingo card.
 struct USState: Hashable, Identifiable {
 	let code: String
 	let name: String
-	/// Approximate geographic center, used to measure how far a plate traveled.
 	let latitude: Double
 	let longitude: Double
 
@@ -23,14 +21,14 @@ struct USState: Hashable, Identifiable {
 		self.longitude = longitude
 	}
 
-	var location: CLLocation { CLLocation(latitude: latitude, longitude: longitude) }
+	var location: CLLocation {
+		CLLocation(latitude: latitude, longitude: longitude)
+	}
 
-	/// Distance between the two states' centers, in meters.
 	func distance(to other: USState) -> CLLocationDistance {
 		location.distance(from: other.location)
 	}
 
-	/// A tint for this state's tile, rotated through a set of system colors.
 	var tint: Color {
 		let index = USState.all.firstIndex(of: self) ?? 0
 		return USState.tints[index % USState.tints.count]
@@ -92,18 +90,27 @@ struct USState: Hashable, Identifiable {
 		.init("WY", "Wyoming", 43.0, -107.6),
 	]
 
-	static let byCode: [String: USState] = Dictionary(uniqueKeysWithValues: all.map { ($0.code, $0) })
+	static let byCode: [String: USState] = Dictionary(uniqueKeysWithValues: all.map {
+		($0.code, $0)
+	})
 
-	/// Matches a two-letter code or a full state name, ignoring case.
 	static func matching(_ text: String) -> USState? {
 		let trimmed = text.trimmingCharacters(in: .whitespaces)
-		return byCode[trimmed.uppercased()] ?? all.first { $0.name.caseInsensitiveCompare(trimmed) == .orderedSame }
+		
+		return byCode[trimmed.uppercased()] ?? all.first {
+			$0.name.caseInsensitiveCompare(trimmed) == .orderedSame
+		}
 	}
 
-	/// The state whose center is closest to a coordinate, if it's reasonably close to one.
 	static func nearest(to location: CLLocation) -> USState? {
-		let closest = all.min { $0.location.distance(from: location) < $1.location.distance(from: location) }
-		guard let closest, closest.location.distance(from: location) < 600_000 else { return nil }
+		let closest = all.min {
+			$0.location.distance(from: location) < $1.location.distance(from: location)
+		}
+		
+		guard let closest, closest.location.distance(from: location) < 600_000 else {
+			return nil
+		}
+		
 		return closest
 	}
 }

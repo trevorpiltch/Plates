@@ -5,6 +5,7 @@
 
 import Foundation
 import Observation
+import SwiftUI
 
 /// All of the user's trips, saved to UserDefaults.
 @Observable
@@ -31,8 +32,23 @@ final class TripStore {
 
 	/// Creates a trip, newest first, and returns it.
 	@discardableResult
-	func addTrip(name: String, difficulty: Difficulty, isRealistic: Bool, center: USState) -> Trip {
-		let trip = Trip(name: name, difficulty: difficulty, isRealistic: isRealistic, center: center, colorIndex: trips.count)
+	func addTrip(
+		name: String,
+		difficulty: Difficulty,
+		isRealistic: Bool,
+		center: USState,
+		icon: String = Trip.defaultIcon,
+		color: Color.Resolved = Trip.defaultColor
+	) -> Trip {
+		let trip = Trip(
+			name: name,
+			difficulty: difficulty,
+			isRealistic: isRealistic,
+			center: center,
+			colorIndex: trips.count,
+			icon: icon,
+			color: color
+		)
 		trips.insert(trip, at: 0)
 		save()
 		return trip

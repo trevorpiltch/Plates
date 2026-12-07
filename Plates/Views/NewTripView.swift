@@ -11,11 +11,16 @@ struct NewTripView: View {
 
 	@AppStorage("homeState") private var homeStateCode = ""
 	@Environment(\.dismiss) private var dismiss
+	@Environment(\.self) private var environment
 
 	@State private var name = ""
 	@State private var difficulty: Difficulty = .medium
 	@State private var isRealistic = false
 	@State private var locator = StateLocator()
+	@State private var color = Color.blue
+	@State private var icon = Trip.defaultIcon
+	
+	@State private var showIcon = false
 
 	private var homeState: USState? { USState.byCode[homeStateCode] }
 
@@ -29,48 +34,100 @@ struct NewTripView: View {
 
 	var body: some View {
 		NavigationStack {
-			Form {
-				Section {
-					TextField("Trip Name", text: $name, prompt: Text("Summer Road Trip"))
-				}
-
-				Section {
-					Picker("Difficulty", selection: $difficulty) {
-						ForEach(Difficulty.allCases) { Text($0.title).tag($0) }
+			ScrollView(.vertical) {
+				VStack(alignment: .leading) {
+					TripCover(trip: Trip(
+						name: name,
+						difficulty: difficulty,
+						isRealistic: isRealistic,
+						center: center ?? USState.all[0],
+						colorIndex: 0,
+						icon: icon,
+						color: color.resolve(in: environment)
+					))
+					
+					Text("TRIP DETAILS")
+						.font(.subheadline)
+						.foregroundStyle(Color.secondary)
+						.padding(.top)
+					
+					VStack {
+						RowItem(size: .small, icon: "pencil", label: "Name", color: .blue) {
+							TextField("Name", text: $name, prompt: Text("Summer Road Trip"))
+						}
+						
+						Divider()
+						
+						Button {
+							showIcon = true
+						} label: {
+							RowItem(size: .small, icon: icon, label: "Icon", color: .brown) {
+								Image(systemName: "chevron.right")
+									.foregroundStyle(Color.secondary)
+							}
+						}
+						.buttonStyle(.plain)
+						
+						Divider()
+						
+						ColorPicker(selection: $color) {
+							RowItem(size: .small, icon: "circle", label: "Color", color: color) { }
+						}
 					}
-					.pickerStyle(.segmented)
-				} header: {
-					Text("Difficulty")
-				} footer: {
-					Text(difficulty.detail)
-				}
-
-				Section {
-					Toggle("Realistic Mode", isOn: $isRealistic.animation())
-					if isRealistic {
-						LabeledContent("Center Square") { locationStatus }
-					} else {
-						LabeledContent("Center Square", value: homeState?.name ?? "None")
+					.section()
+					
+					Text("TRIP SETTINGS")
+						.font(.subheadline)
+						.foregroundStyle(Color.secondary)
+						.padding(.top)
+					
+					VStack {
+						RowItem(size: .small, icon: difficulty.icon, label: "Difficulty", color: difficulty.color) {
+							Picker("Difficulty", selection: $difficulty) {
+								ForEach(Difficulty.allCases) { Text($0.title).tag($0) }
+							}
+							.pickerStyle(.segmented)
+						}
+						
+						Text(difficulty.detail)
+							.font(.caption2)
+							.foregroundStyle(Color.secondary)
+							.multilineTextAlignment(.center)
+						
+						Divider()
+						
+						RowItem(size: .small, icon: "location", label: "Realistic Mode", color: .purple) {
+							Toggle("", isOn: $isRealistic.animation())
+						}
+						
+						Text("Center square is \(center?.name)")
+							.font(.caption2)
+							.foregroundStyle(Color.secondary)
+							.multilineTextAlignment(.center)
 					}
-				} footer: {
-					Text(isRealistic
-						 ? "Uses your location. The state you're in goes in the center, and plates from farther away sit toward the edges."
-						 : "Your home state is the free center square.")
+					.section()
+					
+					Spacer()
 				}
 			}
+			.padding(.horizontal)
 			.navigationTitle("New Trip")
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar {
 				ToolbarItem(placement: .cancellationAction) {
 					Button("Cancel", systemImage: "xmark") { dismiss() }
 				}
-				ToolbarItem(placement: .confirmationAction) {
-					Button("Create", systemImage: "checkmark", action: create)
-						.disabled(center == nil)
-				}
 			}
 			.onChange(of: isRealistic) { _, on in
 				if on, !locator.hasResult { Task { await locator.locate() } }
+			}
+			.safeAreaInset(edge: .bottom) {
+				PrimaryButton(title: "Start Trip", action: create)
+					.disabled(center == nil)
+			}
+			.sheet(isPresented: $showIcon) {
+				SymbolPicker(selection: $icon, color: color)
+					.presentationDetents([.medium, .large])
 			}
 		}
 	}
@@ -98,7 +155,9 @@ struct NewTripView: View {
 			name: trimmed.isEmpty ? "Road Trip" : trimmed,
 			difficulty: difficulty,
 			isRealistic: isRealistic,
-			center: center
+			center: center,
+			icon: icon,
+			color: color.resolve(in: environment)
 		)
 		dismiss()
 		onCreate(trip)
