@@ -42,7 +42,7 @@ private struct StatsContent: View {
 				StatesSeenCard(seenCount: stats.seenCount, totalCount: TripStats.stateCount)
 					.padding(.top)
 
-				StatsSectionHeader(title: "TOTALS")
+				SectionHeader("TOTALS")
 				StatsTotals(
 					totalPlates: stats.totalPlates,
 					tripCount: stats.tripCount,
@@ -50,29 +50,18 @@ private struct StatsContent: View {
 					blackouts: stats.blackouts
 				)
 
-				StatsSectionHeader(title: "HIGHLIGHTS")
+				SectionHeader("HIGHLIGHTS")
 				StatsHighlights(
 					farthest: homeState.flatMap(stats.farthest(from:)),
 					hasHomeState: homeState != nil,
 					mostSpotted: stats.mostSpotted
 				)
 
-				StatsSectionHeader(title: "ALL STATES")
+				SectionHeader("ALL STATES")
 				StateGrid(seenCodes: stats.seenCodes)
 			}
 			.padding([.horizontal, .bottom])
 		}
-	}
-}
-
-private struct StatsSectionHeader: View {
-	let title: LocalizedStringKey
-
-	var body: some View {
-		Text(title)
-			.font(.subheadline)
-			.foregroundStyle(.secondary)
-			.padding(.top)
 	}
 }
 
@@ -91,7 +80,7 @@ private struct SampleTrips: PreviewModifier {
 		let container = try ModelContainer(for: Trip.self, configurations: .init(isStoredInMemoryOnly: true))
 		let center = USState.byCode["CA"]!
 		for (name, difficulty) in [("Summer Road Trip", Trip.Difficulty.easy), ("Cross Country", .hard)] {
-			let trip = Trip(name: name, difficulty: difficulty, isRealistic: false, center: center, colorIndex: 0)
+			let trip = Trip(name: name, difficulty: difficulty, isRealistic: false, center: center)
 			for index in stride(from: 0, to: trip.cells.count, by: 2) {
 				_ = trip.toggle(at: index)
 			}

@@ -11,22 +11,6 @@ extension Color {
 	static let platesGreen = Color(red: 0, green: 0.40, blue: 0)
 }
 
-extension Trip {
-	private static let gradients: [[Color]] = [
-		[.platesGreen, .teal],
-		[.blue, .indigo],
-		[.orange, .pink],
-		[.purple, .indigo],
-		[.red, .orange],
-		[.teal, .cyan],
-	]
-
-	/// Cover gradient for the trip's card, rotated by creation order.
-	var gradient: LinearGradient {
-		LinearGradient(colors: Self.gradients[colorIndex % Self.gradients.count], startPoint: .topLeading, endPoint: .bottomTrailing)
-	}
-}
-
 /// A state's two-letter code in a tinted rounded square, like a Settings icon.
 struct StateIcon: View {
 	let state: USState

@@ -6,8 +6,19 @@
 	objectVersion = 70;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		0A1E50000000000000000007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08177BB62677D1FB0080A93B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 08177BBD2677D1FB0080A93B;
+			remoteInfo = Plates;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		08177BBE2677D1FB0080A93B /* Plates.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Plates.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0A1E50000000000000000001 /* PlatesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PlatesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -22,10 +33,18 @@
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		08E673CC30C482A60093FE8F /* Plates */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (08E673DE30C482A70093FE8F /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Plates; sourceTree = "<group>"; };
+		0A1E50000000000000000002 /* PlatesTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = PlatesTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		08177BBB2677D1FB0080A93B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0A1E50000000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -39,6 +58,7 @@
 			isa = PBXGroup;
 			children = (
 				08E673CC30C482A60093FE8F /* Plates */,
+				0A1E50000000000000000002 /* PlatesTests */,
 				08177BBF2677D1FB0080A93B /* Products */,
 			);
 			sourceTree = "<group>";
@@ -47,6 +67,7 @@
 			isa = PBXGroup;
 			children = (
 				08177BBE2677D1FB0080A93B /* Plates.app */,
+				0A1E50000000000000000001 /* PlatesTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -74,6 +95,27 @@
 			productReference = 08177BBE2677D1FB0080A93B /* Plates.app */;
 			productType = "com.apple.product-type.application";
 		};
+		0A1E50000000000000000006 /* PlatesTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0A1E5000000000000000000B /* Build configuration list for PBXNativeTarget "PlatesTests" */;
+			buildPhases = (
+				0A1E50000000000000000004 /* Sources */,
+				0A1E50000000000000000003 /* Frameworks */,
+				0A1E50000000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0A1E50000000000000000008 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0A1E50000000000000000002 /* PlatesTests */,
+			);
+			name = PlatesTests;
+			productName = PlatesTests;
+			productReference = 0A1E50000000000000000001 /* PlatesTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -86,6 +128,10 @@
 				TargetAttributes = {
 					08177BBD2677D1FB0080A93B = {
 						CreatedOnToolsVersion = 13.0;
+					};
+					0A1E50000000000000000006 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 08177BBD2677D1FB0080A93B;
 					};
 				};
 			};
@@ -103,12 +149,20 @@
 			projectRoot = "";
 			targets = (
 				08177BBD2677D1FB0080A93B /* Plates */,
+				0A1E50000000000000000006 /* PlatesTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		08177BBC2677D1FB0080A93B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0A1E50000000000000000005 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -125,7 +179,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0A1E50000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0A1E50000000000000000008 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 08177BBD2677D1FB0080A93B /* Plates */;
+			targetProxy = 0A1E50000000000000000007 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		08177BCF2677D1FC0080A93B /* Debug */ = {
@@ -328,6 +397,46 @@
 			};
 			name = Release;
 		};
+		0A1E50000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 73NB3M72YG;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = piltch.trevor.PlatesTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Plates.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Plates";
+			};
+			name = Debug;
+		};
+		0A1E5000000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 73NB3M72YG;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = piltch.trevor.PlatesTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Plates.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Plates";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -345,6 +454,15 @@
 			buildConfigurations = (
 				08177BD22677D1FC0080A93B /* Debug */,
 				08177BD32677D1FC0080A93B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0A1E5000000000000000000B /* Build configuration list for PBXNativeTarget "PlatesTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0A1E50000000000000000009 /* Debug */,
+				0A1E5000000000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

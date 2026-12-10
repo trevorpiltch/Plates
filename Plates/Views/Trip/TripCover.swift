@@ -5,17 +5,39 @@
 //  Created by Trevor Piltch on 12/9/26.
 //
 
-
-import SwiftData
 import SwiftUI
 
 /// Trip cover card: gradient, name, and a few details.
 struct TripCover: View {
-	let trip: Trip
+	let name: String
+	let icon: String
+	let color: Color
+	let difficulty: Trip.Difficulty
+	let isRealistic: Bool
+	let createdAt: Date
 	var height: CGFloat = 170
 
-	private var color: Color { trip.tint }
-	private var icon: String { trip.icon }
+	init(name: String, icon: String, color: Color, difficulty: Trip.Difficulty, isRealistic: Bool, createdAt: Date, height: CGFloat = 170) {
+		self.name = name
+		self.icon = icon
+		self.color = color
+		self.difficulty = difficulty
+		self.isRealistic = isRealistic
+		self.createdAt = createdAt
+		self.height = height
+	}
+
+	init(trip: Trip, height: CGFloat = 170) {
+		self.init(
+			name: trip.name,
+			icon: trip.icon,
+			color: trip.tint,
+			difficulty: trip.difficulty,
+			isRealistic: trip.isRealistic,
+			createdAt: trip.createdAt,
+			height: height
+		)
+	}
 
 	var body: some View {
 		ZStack(alignment: .bottomLeading) {
@@ -30,17 +52,17 @@ struct TripCover: View {
 
 			VStack(alignment: .leading, spacing: 6) {
 				HStack(spacing: 6) {
-					Tag(text: trip.difficulty.title, systemImage: trip.difficulty.icon)
+					Tag(text: difficulty.title, systemImage: difficulty.icon)
 					
-					if trip.isRealistic {
+					if isRealistic {
 						Tag(text: "Realistic", systemImage: "location.fill")
 					}
 				}
-				Text(trip.name)
+				Text(name)
 					.font(.title.bold())
 					.lineLimit(1)
 				
-				Text("\(trip.createdAt.formatted(date: .abbreviated, time: .omitted))")
+				Text(createdAt, format: .dateTime.month(.abbreviated).day().year())
 					.font(.subheadline)
 					.foregroundStyle(.white.opacity(0.85))
 			}

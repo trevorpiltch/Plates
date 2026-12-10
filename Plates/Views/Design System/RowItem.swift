@@ -1,46 +1,72 @@
 import SwiftUI
 
-struct RowItem<Content: View>: View {
-	var size: Size = .medium
-	var icon: String
-	var label: String
-	var color: Color
-	
-	@ViewBuilder var trailing: Content
-	
-	private var fontsize: CGFloat = 44
-	
-	init(size: Size, icon: String, label: String, color: Color, @ViewBuilder trailing: () -> Content?) {
+/// A settings-style row: tinted icon, label, and optional trailing content.
+struct RowItem<Trailing: View>: View {
+	enum Size {
+		case small
+		case medium
+
+		var iconSize: CGFloat {
+			switch self {
+			case .small: 36
+			case .medium: 44
+			}
+		}
+	}
+
+	let size: Size
+	let icon: String
+	let label: LocalizedStringKey
+	let color: Color
+	@ViewBuilder let trailing: Trailing
+
+	init(size: Size = .medium, icon: String, label: LocalizedStringKey, color: Color, @ViewBuilder trailing: () -> Trailing) {
 		self.size = size
 		self.icon = icon
 		self.label = label
 		self.color = color
-		self.trailing = trailing() ?? EmptyView() as! Content
-		
-		switch size {
-		case .small: fontsize = 36
-		case .medium: fontsize = 44
-		}
+		self.trailing = trailing()
 	}
-	
+
 	var body: some View {
 		HStack {
-			RoundedRectImageItem(imageName: icon, color: color, size: fontsize)
+			RoundedRectImageItem(imageName: icon, color: color, size: size.iconSize)
 				.shadow(color: color.opacity(0.1), radius: 10, x: 0, y: 5)
-			
+
 			Text(label)
-			
+
 			Spacer()
-			
+
 			trailing
 		}
 		.padding(.vertical, 4)
 	}
 }
 
-extension RowItem {
-	enum Size {
-		case small
-		case medium
+extension RowItem where Trailing == EmptyView {
+	/// A row with nothing on the trailing side.
+	init(size: Size = .medium, icon: String, label: LocalizedStringKey, color: Color) {
+		self.init(size: size, icon: icon, label: label, color: color) { EmptyView() }
 	}
+}
+
+/// The trailing chevron used on rows that navigate or present something.
+struct ChevronIndicator: View {
+	var systemImage = "chevron.right"
+
+	var body: some View {
+		Image(systemName: systemImage)
+			.foregroundStyle(.secondary)
+	}
+}
+
+#Preview {
+	VStack {
+		RowItem(size: .small, icon: "house", label: "Home State", color: .green) {
+			ChevronIndicator()
+		}
+		RowItem(size: .small, icon: "circle", label: "Color", color: .blue)
+	}
+	.section()
+	.padding()
 }

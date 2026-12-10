@@ -5,10 +5,7 @@
 //  Created by Trevor Piltch on 12/9/26.
 //
 
-
 import Foundation
-import SwiftData
-import SwiftUI
 
 enum Celebration: Equatable, Identifiable {
 	case bingo(lines: Int)

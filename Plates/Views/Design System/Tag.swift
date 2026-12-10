@@ -5,8 +5,6 @@
 //  Created by Trevor Piltch on 12/9/26.
 //
 
-
-import SwiftData
 import SwiftUI
 
 struct Tag: View {

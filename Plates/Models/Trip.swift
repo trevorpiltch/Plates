@@ -7,10 +7,6 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-
-
-
-
 @Model
 final class Trip {
 	static let size = 5
@@ -33,7 +29,6 @@ final class Trip {
 	var difficulty: Difficulty
 	var isRealistic: Bool
 	var centerCode: String
-	var colorIndex: Int
 	/// SF Symbol shown on the trip's cover.
 	var icon: String
 	/// Cover color, stored as RGBA components so it can be saved.
@@ -46,13 +41,23 @@ final class Trip {
 	var celebratedLines: Int
 	var isActive = true
 
-	init(id: UUID = UUID(), name: String, difficulty: Difficulty, isRealistic: Bool, centerCode: String, colorIndex: Int, icon: String = Trip.defaultIcon, color: Color.Resolved = Trip.defaultColor, createdAt: Date = .now, cells: [BingoCell], celebratedLines: Int = 0) {
+	init(
+		id: UUID = UUID(),
+		name: String,
+		difficulty: Difficulty,
+		isRealistic: Bool,
+		centerCode: String,
+		icon: String = Trip.defaultIcon,
+		color: Color.Resolved = Trip.defaultColor,
+		createdAt: Date = .now,
+		cells: [BingoCell],
+		celebratedLines: Int = 0
+	) {
 		self.id = id
 		self.name = name
 		self.difficulty = difficulty
 		self.isRealistic = isRealistic
 		self.centerCode = centerCode
-		self.colorIndex = colorIndex
 		self.icon = icon
 		self.colorRed = Double(color.red)
 		self.colorGreen = Double(color.green)
@@ -64,8 +69,23 @@ final class Trip {
 	}
 
 	/// Deals a fresh card around `center`.
-	convenience init(name: String, difficulty: Difficulty, isRealistic: Bool, center: USState, colorIndex: Int, icon: String = Trip.defaultIcon, color: Color.Resolved = Trip.defaultColor) {
-		self.init( name: name, difficulty: difficulty, isRealistic: isRealistic, centerCode: center.code, colorIndex: colorIndex, icon: icon, color: color, cells: Self.deal(center: center, difficulty: difficulty, realistic: isRealistic))
+	convenience init(
+		name: String,
+		difficulty: Difficulty,
+		isRealistic: Bool,
+		center: USState,
+		icon: String = Trip.defaultIcon,
+		color: Color.Resolved = Trip.defaultColor
+	) {
+		self.init(
+			name: name,
+			difficulty: difficulty,
+			isRealistic: isRealistic,
+			centerCode: center.code,
+			icon: icon,
+			color: color,
+			cells: Self.deal(center: center, difficulty: difficulty, realistic: isRealistic)
+		)
 	}
 
 	var center: USState? { USState.byCode[centerCode] }
@@ -82,8 +102,6 @@ final class Trip {
 		}
 	}
 
-	var tint: Color { Color(color) }
-
 	// MARK: - Derived state
 
 	var completedLines: [[Int]] {
@@ -91,15 +109,15 @@ final class Trip {
 	}
 
 	var winningIndices: Set<Int> { Set(completedLines.flatMap { $0 }) }
-	var spottedCount: Int { cells.filter { $0.foundAt != nil }.count }
-	var totalPlates: Int { cells.count - 1 }
+	var spottedCount: Int { cells.count { $0.foundAt != nil } }
 	var isBlackout: Bool { cells.allSatisfy(\.isMarked) }
 
 	// MARK: - Actions
 
 	/// Marks or unmarks a plate, returning a celebration if it completed something new.
+	/// Archived trips are read-only, so this does nothing until the trip is reactivated.
 	func toggle(at index: Int) -> Celebration? {
-		guard cells.indices.contains(index), !cells[index].isFree else { return nil }
+		guard isActive, cells.indices.contains(index), !cells[index].isFree else { return nil }
 		let marking = cells[index].foundAt == nil
 		cells[index].foundAt = marking ? .now : nil
 
@@ -110,6 +128,15 @@ final class Trip {
 		return nil
 	}
 
+	/// Changes the board's settings and deals a fresh card, clearing any plates spotted on it.
+	func changeBoard(difficulty: Difficulty, isRealistic: Bool, center: USState) {
+		self.difficulty = difficulty
+		self.isRealistic = isRealistic
+		centerCode = center.code
+		redeal()
+	}
+
+	/// Deals a fresh card with the current settings, clearing any plates spotted on it.
 	func redeal() {
 		guard let center else { return }
 		cells = Self.deal(center: center, difficulty: difficulty, realistic: isRealistic)
@@ -153,41 +180,23 @@ final class Trip {
 		}
 		return grid.compactMap { $0 }
 	}
-	
+
+	// MARK: - Difficulty
+
+	/// How far afield the dealt states reach. Display details live in `Trip.Difficulty+Display`.
 	enum Difficulty: String, Codable, CaseIterable, Identifiable {
 		case easy, medium, hard
 
 		var id: Self { self }
-		var title: String { rawValue.capitalized }
+	}
+}
 
-		var detail: String {
-			switch self {
-			case .easy: "Mostly nearby states you're likely to see."
-			case .medium: "A mix of neighbors and states from farther away."
-			case .hard: "Skips the closest neighbors and reaches across the country."
-			}
+extension Array where Element == Trip {
+	func search(_ query: String) -> Self {
+		if query.isEmpty {
+			return self
 		}
 		
-		var icon: String {
-			switch self {
-			case .easy:
-				"01.circle"
-			case .medium:
-				"02.circle"
-			case .hard:
-				"03.circle"
-			}
-		}
-		
-		var color: Color {
-			switch self {
-			case .easy:
-				return .green
-			case .medium:
-				return .orange
-			case .hard:
-				return .red
-			}
-		}
+		return self.filter { $0.name.localizedCaseInsensitiveContains(query) }
 	}
 }
