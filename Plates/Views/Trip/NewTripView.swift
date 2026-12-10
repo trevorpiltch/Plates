@@ -3,18 +3,19 @@
 //  Plates
 //
 
+import SwiftData
 import SwiftUI
 
 struct NewTripView: View {
-	let store: TripStore
 	let onCreate: (Trip) -> Void
 
 	@AppStorage("homeState") private var homeStateCode = ""
 	@Environment(\.dismiss) private var dismiss
+	@Environment(\.modelContext) private var modelContext
 	@Environment(\.self) private var environment
 
-	@State private var name = ""
-	@State private var difficulty: Difficulty = .medium
+	@State private var name = "New Trip"
+	@State private var difficulty: Trip.Difficulty = .medium
 	@State private var isRealistic = false
 	@State private var locator = StateLocator()
 	@State private var color = Color.blue
@@ -84,7 +85,7 @@ struct NewTripView: View {
 					VStack {
 						RowItem(size: .small, icon: difficulty.icon, label: "Difficulty", color: difficulty.color) {
 							Picker("Difficulty", selection: $difficulty) {
-								ForEach(Difficulty.allCases) { Text($0.title).tag($0) }
+								ForEach(Trip.Difficulty.allCases) { Text($0.title).tag($0) }
 							}
 							.pickerStyle(.segmented)
 						}
@@ -100,7 +101,7 @@ struct NewTripView: View {
 							Toggle("", isOn: $isRealistic.animation())
 						}
 						
-						Text("Center square is \(center?.name)")
+						Text("Center square is \(center?.name ?? "unknown")")
 							.font(.caption2)
 							.foregroundStyle(Color.secondary)
 							.multilineTextAlignment(.center)
@@ -151,19 +152,23 @@ struct NewTripView: View {
 	private func create() {
 		guard let center else { return }
 		let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-		let trip = store.addTrip(
+		let tripCount = (try? modelContext.fetchCount(FetchDescriptor<Trip>())) ?? 0
+		let trip = Trip(
 			name: trimmed.isEmpty ? "Road Trip" : trimmed,
 			difficulty: difficulty,
 			isRealistic: isRealistic,
 			center: center,
+			colorIndex: tripCount,
 			icon: icon,
 			color: color.resolve(in: environment)
 		)
+		modelContext.insert(trip)
 		dismiss()
 		onCreate(trip)
 	}
 }
 
 #Preview {
-	NewTripView(store: TripStore(defaults: UserDefaults(suiteName: "preview")!)) { _ in }
+	NewTripView { _ in }
+		.modelContainer(for: Trip.self, inMemory: true)
 }

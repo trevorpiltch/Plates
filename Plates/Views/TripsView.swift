@@ -3,35 +3,56 @@
 //  Plates
 //
 
+import SwiftData
 import SwiftUI
 
 /// Home screen: every trip as a cover card.
 struct TripsView: View {
-	let store: TripStore
+	@Environment(\.modelContext) private var modelContext
+	@Query(sort: \Trip.createdAt, order: .reverse) private var trips: [Trip]
 
-	@State private var path: [Trip.ID] = []
+	@State private var path: [Trip] = []
 	@State private var showNewTrip = false
 	@State private var showSettings = false
 
 	var body: some View {
 		NavigationStack(path: $path) {
 			List {
-				ForEach(store.trips) { trip in
-					NavigationLink(value: trip.id) {
-						TripCover(trip: trip)
+				Section {
+					ForEach(trips.filter { $0.isActive }) { trip in
+						NavigationLink(value: trip) {
+							TripCover(trip: trip)
+						}
+						.navigationLinkIndicatorVisibility(.hidden)
+						.listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+						.listRowBackground(Color.clear)
+						.listRowSeparator(.hidden)
 					}
-					.navigationLinkIndicatorVisibility(.hidden)
-					.listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-					.listRowBackground(Color.clear)
-					.listRowSeparator(.hidden)
+					.onDelete(perform: deleteTrips)
+				} header: {
+					Text("Active")
 				}
-				.onDelete(perform: store.delete)
+				
+				Section {
+					ForEach(trips.filter { !$0.isActive }) { trip in
+						NavigationLink(value: trip) {
+							TripCover(trip: trip)
+						}
+						.navigationLinkIndicatorVisibility(.hidden)
+						.listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+						.listRowBackground(Color.clear)
+						.listRowSeparator(.hidden)
+					}
+					.onDelete(perform: deleteTrips)
+				} header: {
+					Text("Archived")
+				}
 			}
 			.listStyle(.plain)
 			.background(Color(.systemGroupedBackground))
 			.scrollContentBackground(.hidden)
 			.overlay {
-				if store.trips.isEmpty {
+				if trips.isEmpty {
 					ContentUnavailableView {
 						Label("No Trips Yet", systemImage: "car.side")
 					} description: {
@@ -43,8 +64,8 @@ struct TripsView: View {
 				}
 			}
 			.navigationTitle("Trips")
-			.navigationDestination(for: Trip.ID.self) { id in
-				TripDetailView(store: store, tripID: id)
+			.navigationDestination(for: Trip.self) { trip in
+				TripDetailView(trip: trip)
 			}
 			.toolbar {
 				ToolbarItem(placement: .topBarLeading) {
@@ -55,8 +76,8 @@ struct TripsView: View {
 				}
 			}
 			.sheet(isPresented: $showNewTrip) {
-				NewTripView(store: store) { trip in
-					path.append(trip.id)
+				NewTripView { trip in
+					path.append(trip)
 				}
 			}
 			.sheet(isPresented: $showSettings) {
@@ -64,68 +85,15 @@ struct TripsView: View {
 			}
 		}
 	}
-}
 
-/// Trip cover card: gradient, name, and a few details.
-struct TripCover: View {
-	let trip: Trip
-	var height: CGFloat = 170
-
-	private var color: Color { trip.tint }
-	private var icon: String { trip.icon }
-
-	var body: some View {
-		ZStack(alignment: .bottomLeading) {
-			LinearGradient(colors: [color.opacity(0.6), color], startPoint: .leading, endPoint: .trailing)
-
-			Image(systemName: icon)
-				.font(.system(size: 110))
-				.foregroundStyle(.white.opacity(0.18))
-				.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-				.padding(.top, 16)
-				.offset(x: 24)
-
-			VStack(alignment: .leading, spacing: 6) {
-				HStack(spacing: 6) {
-					Tag(text: trip.difficulty.title, systemImage: trip.difficulty.icon)
-					
-					if trip.isRealistic {
-						Tag(text: "Realistic", systemImage: "location.fill")
-					}
-				}
-				Text(trip.name)
-					.font(.title.bold())
-					.lineLimit(1)
-				
-				Text("\(trip.createdAt.formatted(date: .abbreviated, time: .omitted))")
-					.font(.subheadline)
-					.foregroundStyle(.white.opacity(0.85))
-			}
-			.foregroundStyle(.white)
-			.padding(20)
+	private func deleteTrips(at offsets: IndexSet) {
+		for index in offsets {
+			modelContext.delete(trips[index])
 		}
-		.frame(height: height)
-		.clipShape(.rect(cornerRadius: 22))
-		.accessibilityElement(children: .combine)
-	}
-}
-
-private struct Tag: View {
-	let text: String
-	let systemImage: String
-
-	var body: some View {
-		HStack(spacing: 4) {
-			Image(systemName: systemImage)
-			Text(text)
-		}
-		.font(.caption.weight(.semibold))
-		.padding(.horizontal, 8)
-		.padding(.vertical, 4)
-		.background(.white.opacity(0.22), in: .capsule)
 	}
 }
 
 #Preview {
-	TripsView(store: TripStore(defaults: UserDefaults(suiteName: "preview")!))
+	TripsView()
+		.modelContainer(for: Trip.self, inMemory: true)
 }
